@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>妖怪ウォッチ2 全キャラクタークイズ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202733;
+      --muted: #667085;
+      --line: #d4dce8;
+      --panel: #ffffff;
+      --page: #eef3f8;
+      --head: #25364a;
+      --accent: #0f6fae;
+      --accent-soft: #e8f4fb;
+      --good: #1f7a54;
+      --good-soft: #eaf8f1;
+      --boss: #78334b;
+      --shadow: 0 8px 22px rgba(31, 42, 55, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Yu Gothic", "Hiragino Sans", "Meiryo", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: -16px -14px 14px;
+      padding: 14px;
+      background: rgba(238, 243, 248, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr minmax(330px, 460px);
+      gap: 14px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      white-space: nowrap;
+    }
+
+    .input-panel {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #answerInput {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 2px solid #bdcad8;
+      border-radius: 8px;
+      font-size: 18px;
+      outline: none;
+      background: #fff;
+    }
+
+    #answerInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 111, 174, 0.16);
+    }
+
+    button {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #afbdcc;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .reset-button {
+      min-width: 84px;
+    }
+
+    .toast {
+      min-height: 22px;
+      margin-top: 7px;
+      color: var(--good);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 13px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin-top: 5px;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      color: #344054;
+      background: #e6edf5;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    tbody tr:not(.tribe-row):nth-child(even) td {
+      background: #fafcff;
+    }
+
+    .col-no {
+      width: 72px;
+      text-align: center;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .col-tribe {
+      width: 112px;
+      font-weight: 700;
+    }
+
+    .col-rank {
+      width: 74px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .answer-cell {
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .blank {
+      color: #a4adba;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .hit td {
+      color: var(--good);
+      background: var(--good-soft) !important;
+    }
+
+    .tribe-row td {
+      padding: 9px 11px;
+      color: #fff;
+      background: var(--head);
+      border-bottom: 0;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .tribe-row.boss td {
+      background: var(--boss);
+    }
+
+    .rank-s {
+      color: #a94415;
+    }
+
+    .rank-a {
+      color: #175cd3;
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(17, 24, 39, 0.46);
+    }
+
+    .dialog {
+      width: min(420px, 100%);
+      padding: 18px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(17, 24, 39, 0.24);
+    }
+
+    .dialog h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .dialog p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .danger {
+      border-color: #b42318;
+      color: #fff;
+      background: #b42318;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 12px 10px 28px;
+      }
+
+      .topbar {
+        margin: -12px -10px 12px;
+        padding: 12px 10px;
+      }
+
+      .topbar-inner {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .meta {
+        gap: 6px;
+      }
+
+      .input-panel {
+        padding: 8px;
+      }
+
+      #answerInput {
+        min-height: 48px;
+        font-size: 17px;
+      }
+
+      .status {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .stat {
+        padding: 10px 9px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+      }
+
+      table {
+        min-width: 0;
+        table-layout: auto;
+      }
+
+      th,
+      td {
+        padding: 9px 7px;
+        font-size: 13px;
+      }
+
+      .col-no {
+        width: 52px;
+      }
+
+      .col-tribe {
+        width: 82px;
+      }
+
+      .col-rank {
+        width: 48px;
+      }
+
+      .answer-cell {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <h1>妖怪ウォッチ2 全キャラクタークイズ</h1>
+          <div class="meta">
+            <span class="pill">種族順</span>
+            <span class="pill">ランク S → E</span>
+            <span class="pill">ボス最後</span>
+            <span class="pill">ひらがなOK</span>
+          </div>
+        </div>
+        <div class="input-panel">
+          <div class="input-row">
+            <input id="answerInput" autocomplete="off" autofocus placeholder="妖怪名を入力">
+            <button class="reset-button" id="resetBtn" type="button">リセット</button>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="status" aria-label="進捗">
+      <div class="stat">
+        <div class="stat-label">正解</div>
+        <div class="stat-value"><span id="foundCount">0</span>/<span id="totalCount">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">達成率</div>
+        <div class="stat-value" id="percent">0%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">残り</div>
+        <div class="stat-value" id="remainingCount">0</div>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-no">No</th>
+            <th class="col-tribe">種族</th>
+            <th class="col-rank">ランク</th>
+            <th>答え</th>
+          </tr>
+        </thead>
+        <tbody id="quizBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal" id="resetModal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">本当にリセットしますか？</h2>
+      <p>今まで入力した正解がすべて消えます。</p>
+      <div class="dialog-actions">
+        <button id="cancelResetBtn" type="button">いいえ</button>
+        <button class="danger" id="confirmResetBtn" type="button">はい</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./yokai_watch2_sorted_data.js"></script>
+  <script src="./yokai_watch2_aliases.js"></script>
+  <script>
+    const data = Array.isArray(window.YOKAI_DATA) ? window.YOKAI_DATA : [];
+    const aliases = window.YOKAI_ALIASES || {};
+    const state = new Set();
+    const body = document.querySelector("#quizBody");
+    const input = document.querySelector("#answerInput");
+    const toast = document.querySelector("#toast");
+    const totalCount = document.querySelector("#totalCount");
+    const foundCount = document.querySelector("#foundCount");
+    const remainingCount = document.querySelector("#remainingCount");
+    const percent = document.querySelector("#percent");
+    const resetModal = document.querySelector("#resetModal");
+    const rowsByAnswer = new Map();
+    let isComposing = false;
+
+    function katakanaToHiragana(value) {
+      return value.replace(/[\u30a1-\u30f6]/g, char =>
+        String.fromCharCode(char.charCodeAt(0) - 0x60)
+      );
+    }
+
+    function normalize(value) {
+      return katakanaToHiragana(String(value || "").normalize("NFKC"))
+        .replace(/[\s　・･()（）\[\]「」『』]/g, "")
+        .toLowerCase();
+    }
+
+    function buildIndex() {
+      data.forEach((item, index) => {
+        const keys = [item["答え"], ...(aliases[item["答え"]] || [])]
+          .map(normalize)
+          .filter(Boolean);
+        [...new Set(keys)].forEach(key => {
+          if (!rowsByAnswer.has(key)) rowsByAnswer.set(key, []);
+          rowsByAnswer.get(key).push(index);
+        });
+      });
+    }
+
+    function render() {
+      body.textContent = "";
+      let lastTribe = "";
+      data.forEach((item, index) => {
+        if (item["種族"] !== lastTribe) {
+          lastTribe = item["種族"];
+          const tribeRow = document.createElement("tr");
+          tribeRow.className = `tribe-row ${lastTribe === "ボス" ? "boss" : ""}`;
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.textContent = lastTribe === "ボス" ? "ボス" : `${lastTribe}族`;
+          tribeRow.appendChild(cell);
+          body.appendChild(tribeRow);
+        }
+
+        const row = document.createElement("tr");
+        row.dataset.index = index;
+        row.innerHTML = `
+          <td class="col-no">${item["No"]}</td>
+          <td class="col-tribe">${item["種族"]}</td>
+          <td class="col-rank rank-${String(item["ランク"]).toLowerCase()}">${item["ランク"]}</td>
+          <td class="answer-cell"><span class="blank">---</span></td>
+        `;
+        body.appendChild(row);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const found = state.size;
+      const total = data.length;
+      totalCount.textContent = total;
+      foundCount.textContent = found;
+      remainingCount.textContent = total - found;
+      percent.textContent = total ? `${Math.floor((found / total) * 100)}%` : "0%";
+    }
+
+    function markFound(index) {
+      if (state.has(index)) return false;
+      state.add(index);
+      const row = body.querySelector(`tr[data-index="${index}"]`);
+      if (!row) return false;
+      const cell = row.querySelector(".answer-cell");
+      cell.textContent = data[index]["答え"];
+      row.classList.add("hit");
+      return true;
+    }
+
+    function checkAnswer({ clearOnMiss = false } = {}) {
+      const value = input.value;
+      const key = normalize(value);
+      if (!key) return;
+
+      const matches = rowsByAnswer.get(key) || [];
+      let added = 0;
+      matches.forEach(index => {
+        if (markFound(index)) added += 1;
+      });
+
+      if (added > 0) {
+        input.value = "";
+        toast.textContent = added > 1 ? `${value}：${added}件正解` : `${value}：正解`;
+        updateProgress();
+      } else if (matches.length) {
+        input.value = "";
+        toast.textContent = "入力済み";
+      } else if (clearOnMiss) {
+        toast.textContent = "";
+      }
+    }
+
+    function openResetModal() {
+      resetModal.hidden = false;
+      document.querySelector("#cancelResetBtn").focus();
+    }
+
+    function closeResetModal() {
+      resetModal.hidden = true;
+      input.focus();
+    }
+
+    function resetQuiz() {
+      state.clear();
+      toast.textContent = "";
+      closeResetModal();
+      render();
+    }
+
+    document.querySelector("#resetBtn").addEventListener("click", openResetModal);
+    document.querySelector("#cancelResetBtn").addEventListener("click", closeResetModal);
+    document.querySelector("#confirmResetBtn").addEventListener("click", resetQuiz);
+    resetModal.addEventListener("click", event => {
+      if (event.target === resetModal) closeResetModal();
+    });
+
+    input.addEventListener("compositionstart", () => {
+      isComposing = true;
+    });
+    input.addEventListener("compositionend", () => {
+      isComposing = false;
+      checkAnswer();
+    });
+    input.addEventListener("input", () => {
+      if (!isComposing) checkAnswer();
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") checkAnswer({ clearOnMiss: true });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !resetModal.hidden) closeResetModal();
+    });
+
+    buildIndex();
+    render();
+  </script>
+</body>
+</html>
